@@ -1,3 +1,4 @@
+use aoc2026::print_answers;
 use std::fs;
 
 fn parse(input: &str) -> Vec<i32> {
@@ -20,24 +21,22 @@ fn ids_ordered_by_count(ids: &[i32]) -> Vec<i32> {
     counted_ids.into_iter().map(|(id, _)| id).collect()
 }
 
-fn calc_p1(ids: &[i32]) -> i32 {
-    let ordered_ids = ids_ordered_by_count(ids);
+fn calc_p1(ordered_ids: &[i32]) -> i32 {
     ordered_ids[ordered_ids.len() - 3..].iter().product()
 }
 
-fn calc_p2(ids: &[i32]) -> i32 {
-    let ordered_ids = ids_ordered_by_count(ids);
+fn calc_p2(ordered_ids: &[i32]) -> i32 {
     ordered_ids[..3].iter().product()
 }
 
 fn parse_and_calc() -> (i32, i32) {
     let input = parse(&fs::read_to_string("input/day1.txt").unwrap());
-    (calc_p1(&input), calc_p2(&input))
+    let ordered_ids = ids_ordered_by_count(&input);
+    (calc_p1(&ordered_ids), calc_p2(&ordered_ids))
 }
 
 fn main() {
-    let result = parse_and_calc();
-    println!("{result:#?}")
+    print_answers(parse_and_calc());
 }
 
 #[cfg(test)]
