@@ -1,37 +1,33 @@
 use aoc2026::print_answers;
-use std::fs;
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{BufRead, BufReader};
 
-fn parse(input: &str) -> Vec<i32> {
-    input
-        .trim()
-        .split("\n")
-        .map(|line| line.parse().unwrap())
-        .collect::<Vec<i32>>()
-}
+fn ids_ordered_by_count() -> Vec<(i32, i32)> {
+    let file = File::open("input/day1.txt").unwrap();
 
-fn ids_ordered_by_count(ids: &[i32]) -> Vec<i32> {
-    let mut ordered_ids: Vec<i32> = Vec::from(ids);
-    ordered_ids.sort();
+    let mut id_counts = HashMap::new();
+    for line in BufReader::new(file).lines() {
+        let id: i32 = line.unwrap().parse().unwrap();
+        *id_counts.entry(id).or_insert(0) += 1;
+    }
 
-    let mut counted_ids: Vec<(i32, usize)> = ordered_ids
-        .chunk_by(|l, r| l == r)
-        .map(|chunk| (chunk[0], chunk.len()))
-        .collect();
+    let mut counted_ids: Vec<(i32, i32)> = id_counts.into_iter().collect();
     counted_ids.sort_by_key(|(_, count)| *count);
-    counted_ids.into_iter().map(|(id, _)| id).collect()
+    counted_ids
 }
 
-fn calc_p1(ordered_ids: &[i32]) -> i32 {
-    ordered_ids[ordered_ids.len() - 3..].iter().product()
+fn calc_p1(ordered_ids: &[(i32, i32)]) -> i32 {
+    let start = ordered_ids.len() - 3;
+    ordered_ids[start..].iter().map(|(id, _)| id).product()
 }
 
-fn calc_p2(ordered_ids: &[i32]) -> i32 {
-    ordered_ids[..3].iter().product()
+fn calc_p2(ordered_ids: &[(i32, i32)]) -> i32 {
+    ordered_ids[..3].iter().map(|(id, _)| id).product()
 }
 
 fn parse_and_calc() -> (i32, i32) {
-    let input = parse(&fs::read_to_string("input/day1.txt").unwrap());
-    let ordered_ids = ids_ordered_by_count(&input);
+    let ordered_ids = ids_ordered_by_count();
     (calc_p1(&ordered_ids), calc_p2(&ordered_ids))
 }
 
@@ -46,7 +42,7 @@ mod tests {
     #[test]
     fn check_p1_answers() {
         let (p1, p2) = parse_and_calc();
-        assert_eq!(p1, 11420235);
-        assert_eq!(p2, 54025476);
+        assert_eq!(p1, 11_420_235);
+        assert_eq!(p2, 54_025_476);
     }
 }
