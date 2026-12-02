@@ -1,11 +1,9 @@
 use aoc2026::print_answers;
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read};
 
-fn ids_ordered_by_count() -> Vec<(i32, i32)> {
-    let file = File::open("input/day1.txt").unwrap();
-
+fn ids_ordered_by_count<R: Read>(file: R) -> Vec<(i32, i32)> {
     let mut id_counts = HashMap::new();
     for line in BufReader::new(file).lines() {
         let id: i32 = line.unwrap().parse().unwrap();
@@ -27,7 +25,8 @@ fn calc_p2(ordered_ids: &[(i32, i32)]) -> i32 {
 }
 
 fn parse_and_calc() -> (i32, i32) {
-    let ordered_ids = ids_ordered_by_count();
+    let file = File::open("input/day1.txt").unwrap();
+    let ordered_ids = ids_ordered_by_count(file);
     (calc_p1(&ordered_ids), calc_p2(&ordered_ids))
 }
 
@@ -40,7 +39,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn check_p1_answers() {
+    fn check_answers() {
         let (p1, p2) = parse_and_calc();
         assert_eq!(p1, 11_420_235);
         assert_eq!(p2, 54_025_476);
