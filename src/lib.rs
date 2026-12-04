@@ -10,12 +10,15 @@ pub trait Day {
     fn part1(input: &Self::Input) -> Self::Part1Result;
     fn part2(input: &Self::Input) -> Self::Part2Result;
 
+    fn compute<R: Read>(file: R) -> (Self::Part1Result, Self::Part2Result) {
+        let input = Self::read(file);
+        (Self::part1(&input), Self::part2(&input))
+    }
+
     fn answers() -> (Self::Part1Result, Self::Part2Result) {
         let number = Self::day_number();
         let file = File::open(format!("input/day{number}.txt")).unwrap();
-        let input = Self::read(file);
-
-        (Self::part1(&input), Self::part2(&input))
+        Self::compute(file)
     }
 
     fn main() {

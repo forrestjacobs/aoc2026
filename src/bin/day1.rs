@@ -4,7 +4,6 @@ use std::io::{BufRead, BufReader, Read};
 use aoc2026::Day;
 
 struct Day1;
-
 impl Day for Day1 {
     type Input = Vec<(i32, i32)>;
     type Part1Result = i32;

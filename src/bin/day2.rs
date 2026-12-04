@@ -4,35 +4,31 @@ use aoc2026::Day;
 
 const PATH: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
-struct Day2;
-
-impl Day2 {
-    fn calc_distance(instructions: &[char]) -> usize {
-        let (_, distance) =
-            instructions
-                .iter()
-                .fold((0, 0), |(last_position, distance), next_char| {
-                    let next_position = PATH.iter().position(|c| c == next_char).unwrap();
-                    let mut distance = distance + next_position - last_position;
-                    if next_position <= last_position {
-                        distance += PATH.len()
-                    }
-                    (next_position, distance)
-                });
-        distance
-    }
-
-    fn lengthen_instructions(instructions: &[char]) -> Vec<char> {
-        let mut order = PATH[1..].to_vec();
-        order.reverse();
-        order.insert(0, PATH[0]);
-
-        let mut ordered_instructions = instructions.to_vec();
-        ordered_instructions.sort_by_key(|v| order.iter().position(|c| c == v));
-        ordered_instructions
-    }
+fn calc_distance(instructions: &[char]) -> usize {
+    let (_, distance) = instructions
+        .iter()
+        .fold((0, 0), |(last_position, distance), next_char| {
+            let next_position = PATH.iter().position(|c| c == next_char).unwrap();
+            let mut distance = distance + next_position - last_position;
+            if next_position <= last_position {
+                distance += PATH.len()
+            }
+            (next_position, distance)
+        });
+    distance
 }
 
+fn lengthen_instructions(instructions: &[char]) -> Vec<char> {
+    let mut order = PATH[1..].to_vec();
+    order.reverse();
+    order.insert(0, PATH[0]);
+
+    let mut ordered_instructions = instructions.to_vec();
+    ordered_instructions.sort_by_key(|v| order.iter().position(|c| c == v));
+    ordered_instructions
+}
+
+struct Day2;
 impl Day for Day2 {
     type Input = Vec<char>;
     type Part1Result = usize;
@@ -49,12 +45,12 @@ impl Day for Day2 {
     }
 
     fn part1(input: &Self::Input) -> Self::Part1Result {
-        Self::calc_distance(input)
+        calc_distance(input)
     }
 
     fn part2(input: &Self::Input) -> Self::Part1Result {
-        let long_instructions = Self::lengthen_instructions(input);
-        Self::calc_distance(&long_instructions)
+        let long_instructions = lengthen_instructions(input);
+        calc_distance(&long_instructions)
     }
 }
 
