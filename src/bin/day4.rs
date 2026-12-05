@@ -2,31 +2,30 @@ use std::io::{BufRead, BufReader, Read};
 
 use aoc2026::Day;
 
-fn get_least_instructions(barcode: &[char]) -> usize {
-    (1..barcode.len())
-        .find(|num_instructions| {
-            barcode
-                .chunks(*num_instructions)
-                .try_fold(vec!['?'; *num_instructions], |pattern, chunk| {
-                    pattern
-                        .into_iter()
-                        .zip(chunk)
-                        .map(|(l, r)| match (l, *r) {
-                            (c, '?') => Some(c),
-                            ('?', c) => Some(c),
-                            (l, r) if l == r => Some(l),
+fn get_shortest_instruction(code: &str) -> String {
+    (1..code.len())
+        .map(|size| -> Option<String> {
+            (0..size)
+                .map(|offset| {
+                    code.chars()
+                        .skip(offset)
+                        .step_by(size)
+                        .try_fold('?', |base, c| match (base, c) {
+                            (c, '?') | ('?', c) => Some(c),
+                            (a, c) if a == c => Some(c),
                             _ => None,
                         })
-                        .collect::<Option<Vec<char>>>()
                 })
-                .is_some()
+                .collect()
         })
-        .unwrap_or(barcode.len())
+        .find(|instruction| instruction.is_some())
+        .flatten()
+        .unwrap_or_else(|| code.to_string())
 }
 
 struct Day4;
 impl Day for Day4 {
-    type Input = Vec<Vec<char>>;
+    type Input = Vec<String>;
     type Part1Result = usize;
     type Part2Result = usize;
 
@@ -37,20 +36,20 @@ impl Day for Day4 {
     fn read<R: Read>(file: R) -> Self::Input {
         BufReader::new(file)
             .lines()
-            .map(|line| line.unwrap().chars().collect())
+            .map(|line| line.unwrap())
             .collect()
     }
 
     fn part1(input: &Self::Input) -> Self::Part1Result {
         input
             .iter()
-            .map(|barcode| get_least_instructions(barcode))
+            .map(|barcode| get_shortest_instruction(barcode).len())
             .sum()
     }
 
     fn part2(input: &Self::Input) -> Self::Part2Result {
-        let barcode: Vec<char> = input.iter().flatten().copied().collect();
-        get_least_instructions(&barcode)
+        let barcode = input.join("");
+        get_shortest_instruction(&barcode).len()
     }
 }
 
@@ -61,6 +60,12 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn check_shortest_instruction() {
+        assert_eq!(get_shortest_instruction("rgbrgbrgbr"), "rgb");
+        assert_eq!(get_shortest_instruction("o??v???y"), "o?yv?");
+    }
 
     #[test]
     fn check_answers() {
