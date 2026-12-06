@@ -5,6 +5,66 @@ use aoc2026::Day;
 
 type LightId = i32;
 
+fn to_grid(graph: &HashMap<LightId, HashSet<LightId>>) -> Vec<Vec<LightId>> {
+    // Find a corner
+    let (corner_id, corner_connections) = graph.iter().find(|(_, list)| list.len() == 2).unwrap();
+
+    let lines = corner_connections
+        .iter()
+        .map(|adjacent_id| {
+            let mut next_id = *adjacent_id;
+            let mut line = vec![*adjacent_id];
+            while graph[&next_id].len() == 3 {
+                next_id = *graph[&next_id]
+                    .iter()
+                    .find(|connection_id| {
+                        **connection_id != *corner_id
+                            && !line.contains(connection_id)
+                            && graph[connection_id].len() != 4
+                    })
+                    .unwrap();
+                line.push(next_id);
+            }
+            line
+        })
+        .collect::<Vec<Vec<LightId>>>();
+    let top_row = lines[0].as_slice();
+    let left_column = lines[1].as_slice();
+
+    let width = top_row.len() + 1;
+    let height = left_column.len() + 1;
+
+    let mut grid = Vec::new();
+    grid.push({
+        let mut row = Vec::new();
+        row.push(*corner_id);
+        row.extend_from_slice(top_row);
+        row
+    });
+
+    let mut grid = vec![0; width * height];
+    grid[0] = *corner_id;
+    grid[1..=top_row.len()].copy_from_slice(top_row);
+    for (idx, id) in left_column.iter().enumerate() {
+        grid[(idx + 1) * width] = *id;
+    }
+
+    for row_idx in 1..height {
+        for col_idx in 1..width {
+            let i = row_idx * width + col_idx;
+            let north_west_id = grid[i - width - 1];
+            let north_id = grid[i - width];
+            let west_id = grid[i - 1];
+            grid[i] = *graph[&north_id]
+                .intersection(&graph[&west_id])
+                .find(|id| **id != north_west_id)
+                .unwrap();
+        }
+    }
+
+    grid.chunks(width).map(|row| row.to_vec()).collect()
+}
+
 struct Day6;
 impl Day for Day6 {
     type Input = HashMap<LightId, HashSet<LightId>>;
@@ -31,58 +91,9 @@ impl Day for Day6 {
     }
 
     fn part1(input: &Self::Input) -> Self::Part1Result {
-        let mut visited = HashSet::new();
-
-        // Find a corner
-        let (corner_id, corner_connections) =
-            input.iter().find(|(_, list)| list.len() == 2).unwrap();
-        visited.insert(*corner_id);
-
-        let lines = corner_connections
-            .iter()
-            .map(|adjacent_id| {
-                let mut next_id = *adjacent_id;
-                visited.insert(*adjacent_id);
-                let mut line = vec![*adjacent_id];
-                while input[&next_id].len() == 3 {
-                    next_id = *input[&next_id]
-                        .iter()
-                        .find(|connection_id| {
-                            input[connection_id].len() < 4 && !visited.contains(connection_id)
-                        })
-                        .unwrap();
-                    visited.insert(next_id);
-                    line.push(next_id);
-                }
-                line
-            })
-            .collect::<Vec<Vec<LightId>>>();
-        let top_row = lines[0].as_slice();
-        let column = lines[1].as_slice();
-
-        println!("{top_row:?}");
-        println!("{column:?}");
-
-        *column[..column.len() / 2]
-            .iter()
-            .fold(
-                top_row[..top_row.len() / 2].to_vec(),
-                |row, start| -> Vec<LightId> {
-                    let mut tail_id = *start;
-                    row.into_iter()
-                        .map(|id| {
-                            tail_id = *input[&tail_id]
-                                .intersection(&input[&id])
-                                .find(|v| !visited.contains(v))
-                                .unwrap();
-                            visited.insert(tail_id);
-                            tail_id
-                        })
-                        .collect()
-                },
-            )
-            .last()
-            .unwrap()
+        let grid = to_grid(input);
+        let row = &grid[grid.len() / 2];
+        row[row.len() / 2]
     }
 
     fn part2(_input: &Self::Input) -> Self::Part2Result {
