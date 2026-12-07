@@ -1,9 +1,9 @@
-use std::{fmt::Display, fs::File, io::Read};
+use std::{fmt::Debug, fs::File, io::Read};
 
 pub trait Day {
     type Input;
-    type Part1Result: Display;
-    type Part2Result: Display;
+    type Part1Result: Debug;
+    type Part2Result: Debug;
 
     fn day_number() -> &'static str;
     fn read<R: Read>(file: R) -> Self::Input;
@@ -23,7 +23,7 @@ pub trait Day {
 
     fn main() {
         let (part1_answer, part2_answer) = Self::answers();
-        println!("Part 1: {part1_answer}");
-        println!("Part 2: {part2_answer}");
+        println!("Part 1: {part1_answer:?}");
+        println!("Part 2: {part2_answer:?}");
     }
 }

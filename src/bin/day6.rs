@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read};
 
 use aoc2026::Day;
+use multilateration::{Measurement, Point, multilaterate};
 
 type LightId = i32;
 
@@ -65,11 +66,22 @@ fn to_grid(graph: &HashMap<LightId, HashSet<LightId>>) -> Vec<Vec<LightId>> {
     grid.chunks(width).map(|row| row.to_vec()).collect()
 }
 
+fn find_coord(grid: &[Vec<LightId>], id: LightId) -> (usize, usize) {
+    let row_idx = grid.iter().position(|row| row.contains(&id)).unwrap();
+    let col_idx = grid[row_idx].iter().position(|value| *value == id).unwrap();
+    (col_idx, row_idx)
+}
+
+fn dist((x1, y1): (usize, usize), (x2, y2): (usize, usize)) -> f64 {
+    let square_diff = x2.abs_diff(x1).pow(2) + y2.abs_diff(y1).pow(2);
+    (square_diff as f64).sqrt()
+}
+
 struct Day6;
 impl Day for Day6 {
     type Input = HashMap<LightId, HashSet<LightId>>;
     type Part1Result = LightId;
-    type Part2Result = LightId;
+    type Part2Result = Point;
 
     fn day_number() -> &'static str {
         "6"
@@ -96,8 +108,16 @@ impl Day for Day6 {
         row[row.len() / 2]
     }
 
-    fn part2(_input: &Self::Input) -> Self::Part2Result {
-        0
+    fn part2(input: &Self::Input) -> Self::Part2Result {
+        let grid = to_grid(input);
+        let target = find_coord(&grid, 2026);
+        // TODO: Look into understanding math for trilateration instead of using library
+        multilaterate(vec![
+            Measurement::new(Point(vec![47.0, 30.0]), dist(target, find_coord(&grid, 1))),
+            Measurement::new(Point(vec![29.0, 59.0]), dist(target, find_coord(&grid, 2))),
+            Measurement::new(Point(vec![56.0, 35.0]), dist(target, find_coord(&grid, 3))),
+        ])
+        .unwrap()
     }
 }
 
@@ -137,8 +157,8 @@ mod tests {
 
     #[test]
     fn check_answers() {
-        let (p1, _p2) = Day6::answers();
+        let (p1, p2) = Day6::answers();
         assert_eq!(p1, 246);
-        // assert_eq!(p2, _)
+        assert_eq!(p2.0, vec![46.0, 38.0])
     }
 }
