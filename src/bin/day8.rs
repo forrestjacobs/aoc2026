@@ -14,12 +14,12 @@ fn triangular_idx(value: usize) -> usize {
 }
 
 fn wrapping_idx(len: usize, idx: usize) -> usize {
-    if idx <= len {
+    if idx < len {
         idx
     } else {
-        let idx = idx - len - 1;
+        let idx = idx - len;
         let tri_idx = triangular_idx(idx);
-        wrapping_idx(len, tri_idx + triangular_num(tri_idx + 1) - idx)
+        wrapping_idx(len, tri_idx + triangular_num(tri_idx + 1) - idx - 1)
     }
 }
 
@@ -33,8 +33,9 @@ struct PwInput {
 impl PwInput {
     fn calc(&self) -> String {
         let chars: Vec<char> = self.seed.chars().collect();
-        (self.start..(self.start + self.len))
-            .map(|idx| chars[wrapping_idx(chars.len(), idx) - 1])
+        let start = self.start - 1;
+        (start..(start + self.len))
+            .map(|idx| chars[wrapping_idx(chars.len(), idx)])
             .collect()
     }
 }
