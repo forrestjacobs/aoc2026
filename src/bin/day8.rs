@@ -17,9 +17,8 @@ fn wrapping_idx(len: usize, idx: usize) -> usize {
     if idx < len {
         idx
     } else {
-        let idx = idx - len;
-        let tri_idx = triangular_idx(idx);
-        wrapping_idx(len, tri_idx + triangular_num(tri_idx + 1) - idx - 1)
+        let tri_idx = triangular_idx(idx - len);
+        wrapping_idx(len, tri_idx + triangular_num(tri_idx + 1) + len - idx - 1)
     }
 }
 
